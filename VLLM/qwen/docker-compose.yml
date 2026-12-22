@@ -1,0 +1,33 @@
+services:
+  qwen:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    image: recogagent-vllm-openai:latest
+    container_name: recogagent-qwen3-vl
+    runtime: nvidia
+    environment:
+      NVIDIA_VISIBLE_DEVICES: all
+      HF_HUB_OFFLINE: "1"
+      VLLM_USE_DEEP_GEMM: "0"
+    volumes:
+      - ../../hugging_face_cache/Qwen3-VL-8B-Instruct-FP8:/model:ro
+    ports:
+      - "8000:8000"
+    ipc: host
+    command:
+      - /model
+      - --served-model-name
+      - Qwen3-VL-8B-Instruct-FP8
+      - --trust-remote-code
+      - --enforce-eager
+      - --gpu-memory-utilization
+      - "0.90"
+      - --max-model-len
+      - "8192"
+      - --kv-cache-dtype
+      - fp8
+      - --tool-call-parser
+      - hermes
+      - --enable-auto-tool-choice
+    restart: unless-stopped

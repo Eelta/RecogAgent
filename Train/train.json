@@ -1,0 +1,130 @@
+{
+  "schema_version": 1,
+  "run": {
+    "command": "train"
+  },
+  "paths": {
+    "model_dir": "hugging_face_cache/Qwen3-VL-8B-Instruct",
+    "sft_adapter_dir": "Train/sft_output/best_adapter",
+    "art_path": "Train/.art",
+    "train_dataset": "industrial_jsons/train_pool.json",
+    "validation_dataset": "industrial_jsons/val_pool.json"
+  },
+  "runtime": {
+    "port": 18001,
+    "max_sequence_length": 8192
+  },
+  "vllm": {
+    "gpu_memory_utilization": 0.78,
+    "max_num_seqs": 4,
+    "quantization": "bitsandbytes",
+    "load_format": "bitsandbytes",
+    "kv_cache_dtype": "bfloat16",
+    "compute_dtype": "bfloat16",
+    "enforce_eager": true,
+    "enable_sleep_mode": true,
+    "enable_prefix_caching": false,
+    "min_pixels": 4096,
+    "max_pixels": 786432
+  },
+  "lora": {
+    "rank": 8,
+    "alpha": 16,
+    "dropout": 0.0,
+    "target_modules": [
+      "q_proj",
+      "k_proj",
+      "v_proj",
+      "o_proj",
+      "gate_proj",
+      "up_proj",
+      "down_proj"
+    ],
+    "random_state": 3407,
+    "load_in_4bit": true,
+    "load_in_8bit": false,
+    "load_in_16bit": false
+  },
+  "trainer": {
+    "learning_rate": 5e-06,
+    "per_device_train_batch_size": 1,
+    "gradient_accumulation_steps": 1,
+    "num_generations": 2,
+    "generation_batch_size": 2,
+    "gradient_checkpointing": true,
+    "optimizer": "paged_adamw_8bit",
+    "max_grad_norm": 0.1,
+    "bf16": true,
+    "fp16": false,
+    "logprob_chunk_size": 8,
+    "packed_sequence_length": null,
+    "adaptive_packing_alignment": 512,
+    "max_safe_packed_sequence_length": 4096,
+    "cold_restart_vllm_vision_patch_threshold": null,
+    "checkpoint_keep_last": 3,
+    "importance_sampling_level": "sequence",
+    "epsilon": 0.2,
+    "epsilon_high": 0.2,
+    "scale_rewards": true
+  },
+  "rollout": {
+    "image": null,
+    "product": null,
+    "sample_index": 0,
+    "score": true,
+    "reward_plugin": null
+  },
+  "train": {
+    "stage": "auto",
+    "max_steps_per_run": null,
+    "groups_per_step": 1,
+    "rollouts_per_group": 4,
+    "rollout_concurrency": 4,
+    "seed": 3407,
+    "validation_samples": null,
+    "validation_seed": 2026,
+    "validation_max_attempts": 3,
+    "validation_max_invalid_rollout_rate": 0.25,
+    "validate_every_epochs": 1,
+    "coverage_epochs": 1,
+    "hard_mining_epochs": 1,
+    "hard_fraction": 0.25
+  },
+  "stage1_reward": {
+    "classification_weight": 0.65,
+    "calibration_weight": 0.15,
+    "localization_weight": 0.18,
+    "defect_type_weight": 0.02,
+    "wrong_class_aux_gate": 0.1,
+    "invalid_reward": -1.0
+  },
+  "stage1_stability": {
+    "validate_every_batches": 250,
+    "degradation_patience": 3,
+    "ewma_alpha": 0.5,
+    "accuracy_drop_tolerance": 0.005,
+    "reward_drop_tolerance": 0.01,
+    "learning_rate_decay": 0.5,
+    "min_learning_rate": 5e-07
+  },
+  "stage2": {
+    "groups_per_step": 8,
+    "scale_rewards": false,
+    "min_accuracy": 0.75,
+    "learning_rate": 5e-07,
+    "validation_fractions": [
+      0.1,
+      0.2,
+      0.3,
+      0.4,
+      0.5,
+      0.6,
+      0.7,
+      0.8,
+      0.9,
+      1.0
+    ],
+    "kl_coefficient": 0.02,
+    "error_penalty": 5.0
+  }
+}

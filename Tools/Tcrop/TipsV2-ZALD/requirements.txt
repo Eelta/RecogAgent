@@ -1,0 +1,14 @@
+huggingface-hub
+langchain
+langchain-openai
+numpy
+opencv-python
+Pillow
+pydantic
+safetensors
+scipy
+sentencepiece
+torch
+torchvision
+tqdm
+transformers

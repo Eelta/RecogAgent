@@ -1,0 +1,47 @@
+services:
+  qwen-lora:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    image: recogagent-vllm-qwen3-vl-fp8-lora:latest
+    container_name: recogagent-qwen3-vl-sft
+    runtime: nvidia
+    environment:
+      VLLM_API_KEY: "${VLLM_API_KEY:?Set VLLM_API_KEY before starting vLLM}"
+      NVIDIA_VISIBLE_DEVICES: all
+      HF_HUB_OFFLINE: "1"
+      VLLM_USE_DEEP_GEMM: "0"
+    volumes:
+      - ../../hugging_face_cache/Qwen3-VL-8B-Instruct-FP8:/model:ro
+      - ../../Train/sft_output/best_adapter:/adapter:ro
+    ports:
+      - "8000:8000"
+    ipc: host
+    command:
+      - /model
+      - --served-model-name
+      - Qwen3-VL-8B-Instruct-FP8
+      - --trust-remote-code
+      - --enable-lora
+      - --lora-modules
+      - '{"name":"Qwen3-VL-8B-Instruct-SFT","path":"/adapter","base_model_name":"Qwen3-VL-8B-Instruct-FP8"}'
+      - --max-lora-rank
+      - "8"
+      - --max-loras
+      - "1"
+      - --lora-dtype
+      - bfloat16
+      - --enforce-eager
+      - --gpu-memory-utilization
+      - "0.90"
+      - --max-model-len
+      - "8192"
+      - --max-num-seqs
+      - "16"
+      - --enable-prefix-caching
+      - --limit-mm-per-prompt
+      - '{"image":8}'
+      - --tool-call-parser
+      - hermes
+      - --enable-auto-tool-choice
+    restart: unless-stopped

@@ -1,0 +1,9 @@
+# Unified host-side training environment for LangChain_Agent_RL.py.
+# ART 0.5.18 pins its compatible torch/Unsloth/TRL/Transformers stack through
+# the `backend` extra and installs a separate managed vLLM runtime on first use.
+openpipe-art[backend,langgraph]==0.5.18
+langchain==1.3.13
+pillow>=11
+requests>=2.32
+scikit-learn>=1.5
+uv>=0.11.7
